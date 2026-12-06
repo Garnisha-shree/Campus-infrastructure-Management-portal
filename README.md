@@ -2,8 +2,6 @@
 
 A Web GIS portal for infrastructure and resource management at NIT Warangal.
 
-**Live Demo:** [https://your-username.github.io/your-repo-name/](https://your-username.github.io/your-repo-name/)
-
 ## About
 
 - **Web GIS portal for NIT Warangal** that maps the campus boundary, buildings, roads and open spaces on an interactive Leaflet.js map with toggleable layers and a legend.
