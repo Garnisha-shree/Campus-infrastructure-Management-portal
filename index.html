@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIT Warangal — Campus GIS Portal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-head">
+      <h1>NIT Warangal<br>Campus GIS Portal</h1>
+      <p>Infrastructure &amp; Resource Management System &nbsp;|&nbsp; 25CEM5R02</p>
+    </div>
+    <div class="login-body">
+      <div class="role-row">
+        <button class="rtab on" id="tab-student" onclick="switchRole('student')">Student</button>
+        <button class="rtab" id="tab-faculty" onclick="switchRole('faculty')">Faculty</button>
+        <button class="rtab" id="tab-admin" onclick="switchRole('admin')">Admin</button>
+      </div>
+      <div class="fl">
+        <label id="id-lbl">Roll Number</label>
+        <input type="text" id="inp-id" placeholder="e.g. 25cem5r01" autocomplete="off" oninput="liveCheck()">
+        <div class="hint" id="id-hint"></div>
+      </div>
+      <div class="fl">
+        <label>Full Name (optional)</label>
+        <input type="text" id="inp-name" placeholder="Enter your name">
+      </div>
+      <div class="err" id="login-err"></div>
+      <button class="login-btn" onclick="doLogin()">&#9654;&nbsp; Login &amp; Enter Portal</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-l">
+      <div class="hdr-logo">NIT</div>
+      <div class="hdr-title">
+        NIT Warangal &mdash; Campus GIS Portal
+        <small>Infrastructure &amp; Resource Management System</small>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <div class="hdr-user">
+        <span id="ui-role">—</span>
+        <b id="ui-name">—</b>
+        <span id="ui-id">—</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body-row">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sb">
+
+      <div class="pnl">
+        <div class="pnl-h">Layers</div>
+        <div class="pnl-b">
+          <div class="lyr">
+            <input type="checkbox" id="l-boundary" checked onchange="toggleLayer('boundary')">
+            <label for="l-boundary">Campus Boundary</label>
+            <span class="cnt">1</span>
+          </div>
+          <div class="lyr">
+            <input type="checkbox" id="l-buildings" checked onchange="toggleLayer('buildings')">
+            <label for="l-buildings">Buildings</label>
+            <span class="cnt">126</span>
+          </div>
+          <div class="lyr">
+            <input type="checkbox" id="l-roads" checked onchange="toggleLayer('roads')">
+            <label for="l-roads">Road Network</label>
+            <span class="cnt">71</span>
+          </div>
+          <div class="lyr">
+            <input type="checkbox" id="l-openspace" checked onchange="toggleLayer('openspace')">
+            <label for="l-openspace">Open Spaces</label>
+            <span class="cnt">15</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pnl">
+        <div class="pnl-h">Map Legend</div>
+        <div class="pnl-b">
+          <div class="leg"><div class="sw-dashed"></div>Campus Boundary</div>
+          <div class="leg"><div class="sw" style="background:#1a1a1a;"></div>Academic Buildings</div>
+          <div class="leg"><div class="sw" style="background:#444;"></div>Hostel / Residence</div>
+          <div class="leg"><div class="sw" style="background:#666;"></div>Mess / Food</div>
+          <div class="leg"><div class="sw" style="background:#888;"></div>Other Buildings</div>
+          <div class="leg"><div class="sw-line" style="background:#0a0a0a;height:3px;"></div>Primary Road</div>
+          <div class="leg"><div class="sw-line" style="background:#555;height:2px;"></div>Secondary Road</div>
+          <div class="leg"><div class="sw-line" style="background:#999;height:1.5px;border-top:1.5px dashed #999;height:0;"></div>Pedestrian Path</div>
+          <div class="leg"><div class="sw" style="background:#b8d4a8;border-color:#4a7a3a;"></div>Open / Green Space</div>
+        </div>
+      </div>
+
+    </div><!-- /sb -->
+
+    <!-- MAP -->
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-loc-indicator" id="map-loc-ind">&#9657; Location set from map</div>
+      <div class="coords-bar">
+        <span>Lat:&nbsp;<span id="c-lat">17.98500</span></span>
+        <span>Lng:&nbsp;<span id="c-lng">79.53300</span></span>
+        <span>Zoom:&nbsp;<span id="c-zm">15</span></span>
+        <span style="margin-left:auto">WGS84 / EPSG:4326</span>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="rp">
+
+      <div id="user-panel">
+        <div class="pnl">
+          <div class="pnl-h">File a Complaint / Query</div>
+          <div class="pnl-b">
+            <div class="fg">
+              <label>Asset / Location</label>
+              <select id="f-loc" onchange="highlightMapLocation(this.value)">
+                <option value="">-- Select Location --</option>
+                <optgroup label="Academic">
+                  <option>Main Admin Block</option>
+                  <option>Dept. of Civil Engineering</option>
+                  <option>Dept. of Computer Science</option>
+                  <option>Dept. of Electronics (ECE)</option>
+                  <option>Dept. of Mechanical Engineering</option>
+                  <option>Central Library</option>
+                  <option>Lecture Hall Complex</option>
+                </optgroup>
+                <optgroup label="Hostels">
+                  <option>Bhagiratha Boys Hostel</option>
+                  <option>Godavari Girls Hostel</option>
+                  <option>Saraswati Girls Hostel</option>
+                  <option>Faculty Quarters</option>
+                </optgroup>
+                <optgroup label="Infrastructure">
+                  <option>Campus Road</option>
+                  <option>Street Light / Electrical</option>
+                  <option>Drainage / Sewage</option>
+                  <option>Water Supply</option>
+                  <option>Internet / Network</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Issue Category</label>
+              <select id="f-cat">
+                <option value="">-- Select Category --</option>
+                <option>Structural Damage</option>
+                <option>Electrical Fault</option>
+                <option>Water / Plumbing</option>
+                <option>Road / Pavement</option>
+                <option>Drainage / Sewage</option>
+                <option>Cleanliness</option>
+                <option>Internet / Network</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Priority</label>
+              <select id="f-pri">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Description</label>
+              <textarea id="f-desc" placeholder="Describe the issue in detail..."></textarea>
+            </div>
+            <button class="sub-btn" onclick="submitComplaint()">&#9654; Submit Complaint</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="admin-panel" class="hidden">
+        <div class="pnl">
+          <div class="pnl-h">Complaint Management</div>
+          <div class="pnl-b" id="admin-list">
+            <div style="font-size:10px;color:#b0afa8;text-align:center;padding:20px 0;">No complaints yet.</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rp -->
+
+  </div><!-- /body-row -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
